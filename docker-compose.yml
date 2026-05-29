@@ -7,8 +7,10 @@ services:
     environment:
       PORT: 9080
       EDGE_ID: veiculo-demo-01
-      CORE_SYNC_URL: http://core-api.local/api/v1/sync
+      CORE_SYNC_URL: ${CORE_SYNC_URL:-http://host.docker.internal:8000/api/v1/sync}
       MQTT_URL: mqtt://mqtt:1883
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./apps/local-api:/app
     depends_on:
