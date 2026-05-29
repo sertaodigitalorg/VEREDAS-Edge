@@ -4,8 +4,13 @@ import { createServer } from 'node:http';
 import {
   getDatabasePath,
   getSyncStats,
+  listPendingSyncQueue,
   listRecentTelemetry,
+  listSyncBatchForFlush,
   listSyncQueue,
+  markSyncDispatching,
+  markSyncFailed,
+  markSyncSucceeded,
   queueSyncEvent,
   recordTelemetry
 } from './local-store.js';
@@ -13,6 +18,10 @@ import {
 const port = Number(process.env.PORT ?? 9080);
 const edgeId = process.env.EDGE_ID ?? 'veiculo-demo-01';
 const coreSyncUrl = process.env.CORE_SYNC_URL ?? 'http://host.docker.internal:8000/api/v1/sync';
+const syncFlushIntervalMs = Number(process.env.SYNC_FLUSH_INTERVAL_MS ?? 15000);
+const syncBatchSize = Number(process.env.SYNC_BATCH_SIZE ?? 10);
+const syncRequestTimeoutMs = Number(process.env.SYNC_REQUEST_TIMEOUT_MS ?? 8000);
+let syncLoopRunning = false;
 
 /**
  * Describes the minimum sync envelope expected by both the local queue and the Core API.
@@ -131,6 +140,128 @@ function validateTelemetryPayload(payload) {
 }
 
 /**
+ * Sends one queued envelope to the Core and translates the response into a local queue transition.
+ */
+async function flushSingleEvent(item) {
+  const dispatching = markSyncDispatching(item.id);
+
+  try {
+    const response = await fetch(coreSyncUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        eventId: dispatching.eventId,
+        event: dispatching.event,
+        edgeId: dispatching.edgeId,
+        occurredAt: dispatching.occurredAt,
+        aggregateType: dispatching.aggregateType,
+        aggregateId: dispatching.aggregateId,
+        traceId: dispatching.traceId,
+        payload: dispatching.payload,
+        context: dispatching.context
+      }),
+      signal: AbortSignal.timeout(syncRequestTimeoutMs)
+    });
+
+    if (response.status === 202 || response.status === 200) {
+      const synced = markSyncSucceeded(dispatching.id);
+
+      recordTelemetry({
+        edgeId: dispatching.edgeId,
+        category: 'sync_delivery',
+        source: 'local-api-worker',
+        payload: {
+          eventId: dispatching.eventId,
+          event: dispatching.event,
+          status: synced.status,
+          coreStatusCode: response.status
+        }
+      });
+
+      return {
+        eventId: synced.eventId,
+        status: synced.status,
+        coreStatusCode: response.status
+      };
+    }
+
+    const failureText = await response.text();
+    const failed = markSyncFailed(dispatching.id, `core_status_${response.status}:${failureText.slice(0, 400)}`);
+
+    recordTelemetry({
+      edgeId: dispatching.edgeId,
+      category: 'sync_delivery',
+      source: 'local-api-worker',
+      payload: {
+        eventId: dispatching.eventId,
+        event: dispatching.event,
+        status: failed.status,
+        coreStatusCode: response.status
+      }
+    });
+
+    return {
+      eventId: failed.eventId,
+      status: failed.status,
+      coreStatusCode: response.status
+    };
+  } catch (error) {
+    const failed = markSyncFailed(dispatching.id, error instanceof Error ? error.message : 'erro-desconhecido');
+
+    recordTelemetry({
+      edgeId: dispatching.edgeId,
+      category: 'sync_delivery',
+      source: 'local-api-worker',
+      payload: {
+        eventId: dispatching.eventId,
+        event: dispatching.event,
+        status: failed.status,
+        error: failed.lastError
+      }
+    });
+
+    return {
+      eventId: failed.eventId,
+      status: failed.status,
+      error: failed.lastError
+    };
+  }
+}
+
+/**
+ * Flushes a bounded batch of pending events to the Core while preventing overlapping runs.
+ */
+async function flushPendingSyncQueue() {
+  if (syncLoopRunning) {
+    return {
+      skipped: true,
+      reason: 'already_running'
+    };
+  }
+
+  syncLoopRunning = true;
+
+  try {
+    const batch = listSyncBatchForFlush({ limit: syncBatchSize });
+    const results = [];
+
+    for (const item of batch) {
+      results.push(await flushSingleEvent(item));
+    }
+
+    return {
+      skipped: false,
+      attempted: batch.length,
+      results
+    };
+  } finally {
+    syncLoopRunning = false;
+  }
+}
+
+/**
  * Routes local API requests for health, context and sync queue intake.
  */
 async function handleRequest(request, response) {
@@ -228,10 +359,17 @@ async function handleRequest(request, response) {
 
     sendJson(response, 200, {
       summary: stats.queue,
-      items: listSyncQueue({
-        status: 'queued',
-        limit: getLimit(url, 10, 100)
-      })
+      items: listPendingSyncQueue({ limit: getLimit(url, 10, 100) })
+    });
+    return;
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/v1/sync/flush') {
+    const result = await flushPendingSyncQueue();
+
+    sendJson(response, 200, {
+      target: coreSyncUrl,
+      ...result
     });
     return;
   }
@@ -294,6 +432,12 @@ const server = createServer((request, response) => {
     });
   });
 });
+
+setInterval(() => {
+  void flushPendingSyncQueue();
+}, syncFlushIntervalMs);
+
+void flushPendingSyncQueue();
 
 server.listen(port, '0.0.0.0', () => {
   console.log(`VEREDAS Edge Local API escutando na porta ${port}.`);

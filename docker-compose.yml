@@ -2,6 +2,7 @@ services:
   local-api:
     build:
       context: ./apps/local-api
+    restart: unless-stopped
     ports:
       - "${LOCAL_API_PORT:-9080}:9080"
     environment:
@@ -9,38 +10,73 @@ services:
       EDGE_ID: veiculo-demo-01
       CORE_SYNC_URL: ${CORE_SYNC_URL:-http://host.docker.internal:8000/api/v1/sync}
       MQTT_URL: mqtt://mqtt:1883
+      SYNC_FLUSH_INTERVAL_MS: ${SYNC_FLUSH_INTERVAL_MS:-15000}
+      SYNC_BATCH_SIZE: ${SYNC_BATCH_SIZE:-10}
+      SYNC_REQUEST_TIMEOUT_MS: ${SYNC_REQUEST_TIMEOUT_MS:-8000}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./apps/local-api:/app
     depends_on:
-      - mqtt
+      mqtt:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9080/health').then((response)=>process.exit(response.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
 
   pwa-motorista:
     build:
       context: ./apps/pwa-motorista
+    restart: unless-stopped
     ports:
       - "${PWA_MOTORISTA_PORT:-4300}:80"
     depends_on:
-      - local-api
+      local-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1 || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 15s
 
   pwa-monitor:
     build:
       context: ./apps/pwa-monitor
+    restart: unless-stopped
     ports:
       - "${PWA_MONITOR_PORT:-4301}:80"
     depends_on:
-      - local-api
+      local-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1 || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 15s
 
   edge-admin:
     build:
       context: ./apps/edge-admin
+    restart: unless-stopped
     ports:
       - "${EDGE_ADMIN_PORT:-4302}:80"
     depends_on:
-      - local-api
+      local-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1 || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 15s
 
   mqtt:
     image: eclipse-mosquitto:2
+    restart: unless-stopped
     ports:
       - "${MQTT_PORT:-1884}:1883"

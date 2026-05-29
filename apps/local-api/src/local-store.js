@@ -112,6 +112,54 @@ const listSyncQueueStatement = database.prepare(`
   LIMIT ?
 `);
 
+const listPendingSyncQueueStatement = database.prepare(`
+  SELECT
+    id,
+    event_id AS eventId,
+    event_name AS event,
+    edge_id AS edgeId,
+    occurred_at AS occurredAt,
+    aggregate_type AS aggregateType,
+    aggregate_id AS aggregateId,
+    trace_id AS traceId,
+    payload_json AS payloadJson,
+    context_json AS contextJson,
+    status,
+    retry_count AS retryCount,
+    last_error AS lastError,
+    queued_at AS queuedAt,
+    updated_at AS updatedAt,
+    synced_at AS syncedAt
+  FROM sync_outbox
+  WHERE status IN ('queued', 'failed', 'syncing')
+  ORDER BY queued_at ASC
+  LIMIT ?
+`);
+
+const listSyncBatchForFlushStatement = database.prepare(`
+  SELECT
+    id,
+    event_id AS eventId,
+    event_name AS event,
+    edge_id AS edgeId,
+    occurred_at AS occurredAt,
+    aggregate_type AS aggregateType,
+    aggregate_id AS aggregateId,
+    trace_id AS traceId,
+    payload_json AS payloadJson,
+    context_json AS contextJson,
+    status,
+    retry_count AS retryCount,
+    last_error AS lastError,
+    queued_at AS queuedAt,
+    updated_at AS updatedAt,
+    synced_at AS syncedAt
+  FROM sync_outbox
+  WHERE status IN ('queued', 'failed')
+  ORDER BY queued_at ASC
+  LIMIT ?
+`);
+
 const summarizeSyncStatusStatement = database.prepare(`
   SELECT status, COUNT(*) AS total
   FROM sync_outbox
@@ -124,7 +172,7 @@ const summarizeSyncTotalsStatement = database.prepare(`
     COUNT(*) AS totalEvents,
     COUNT(DISTINCT event_name) AS eventTypes,
     COUNT(DISTINCT edge_id) AS edges,
-    MIN(CASE WHEN status = 'queued' THEN queued_at END) AS oldestPendingAt,
+    MIN(CASE WHEN status IN ('queued', 'failed', 'syncing') THEN queued_at END) AS oldestPendingAt,
     MAX(queued_at) AS latestQueuedAt
   FROM sync_outbox
 `);
@@ -156,6 +204,46 @@ const listRecentTelemetryStatement = database.prepare(`
 const countTelemetryStatement = database.prepare(`
   SELECT COUNT(*) AS total
   FROM edge_telemetry
+`);
+
+const selectSyncEventByIdStatement = database.prepare(`
+  SELECT
+    id,
+    event_id AS eventId,
+    event_name AS event,
+    edge_id AS edgeId,
+    occurred_at AS occurredAt,
+    aggregate_type AS aggregateType,
+    aggregate_id AS aggregateId,
+    trace_id AS traceId,
+    payload_json AS payloadJson,
+    context_json AS contextJson,
+    status,
+    retry_count AS retryCount,
+    last_error AS lastError,
+    queued_at AS queuedAt,
+    updated_at AS updatedAt,
+    synced_at AS syncedAt
+  FROM sync_outbox
+  WHERE id = ?
+`);
+
+const markSyncDispatchingStatement = database.prepare(`
+  UPDATE sync_outbox
+  SET status = 'syncing', last_error = NULL, updated_at = ?
+  WHERE id = ?
+`);
+
+const markSyncSucceededStatement = database.prepare(`
+  UPDATE sync_outbox
+  SET status = 'synced', synced_at = ?, last_error = NULL, updated_at = ?
+  WHERE id = ?
+`);
+
+const markSyncFailedStatement = database.prepare(`
+  UPDATE sync_outbox
+  SET status = 'failed', retry_count = retry_count + 1, last_error = ?, updated_at = ?
+  WHERE id = ?
 `);
 
 /**
@@ -253,6 +341,49 @@ export function queueSyncEvent(payload) {
  */
 export function listSyncQueue({ status = null, limit = 20 } = {}) {
   return listSyncQueueStatement.all(status, limit).map(normalizeSyncRow);
+}
+
+/**
+ * Returns the events that still require local reconciliation with the Core.
+ */
+export function listPendingSyncQueue({ limit = 20 } = {}) {
+  return listPendingSyncQueueStatement.all(limit).map(normalizeSyncRow);
+}
+
+/**
+ * Returns the next queued or failed events eligible for background delivery.
+ */
+export function listSyncBatchForFlush({ limit = 10 } = {}) {
+  return listSyncBatchForFlushStatement.all(limit).map(normalizeSyncRow);
+}
+
+/**
+ * Marks a queue item as being dispatched to the Core.
+ */
+export function markSyncDispatching(id) {
+  markSyncDispatchingStatement.run(new Date().toISOString(), id);
+
+  return normalizeSyncRow(selectSyncEventByIdStatement.get(id));
+}
+
+/**
+ * Marks a queue item as reconciled after the Core accepts it.
+ */
+export function markSyncSucceeded(id, syncedAt = new Date().toISOString()) {
+  markSyncSucceededStatement.run(syncedAt, syncedAt, id);
+
+  return normalizeSyncRow(selectSyncEventByIdStatement.get(id));
+}
+
+/**
+ * Marks a queue item as failed for later retry.
+ */
+export function markSyncFailed(id, errorMessage) {
+  const updatedAt = new Date().toISOString();
+
+  markSyncFailedStatement.run(errorMessage, updatedAt, id);
+
+  return normalizeSyncRow(selectSyncEventByIdStatement.get(id));
 }
 
 /**
