@@ -8,8 +8,9 @@ Permitir que cada no embarcado publique fatos operacionais ao Core assim que hou
 
 1. O Edge registra eventos localmente.
 2. O dispositivo organiza lotes por prioridade e tempo.
-3. O Core recebe e confirma o processamento.
-4. O Edge marca os eventos como reconciliados.
+3. O Core valida o envelope, deduplica por `eventId` e persiste o registro em `sync_event`.
+4. O Core responde `202 Accepted` para eventos novos ou `200 duplicate` para reenvios.
+5. O Edge marca os eventos como reconciliados.
 
 ## Envelope minimo
 
