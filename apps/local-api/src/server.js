@@ -7,6 +7,30 @@ const edgeId = process.env.EDGE_ID ?? 'veiculo-demo-01';
 const coreSyncUrl = process.env.CORE_SYNC_URL ?? 'http://core-api.local/api/v1/sync';
 
 /**
+ * Describes the minimum sync envelope expected by both the local queue and the Core API.
+ */
+const syncTemplate = {
+  eventId: 'evt-20260529-0001',
+  event: 'passageiro_confirmado',
+  edgeId,
+  occurredAt: new Date().toISOString(),
+  aggregateType: 'viagem',
+  aggregateId: 'trip-1042',
+  traceId: 'trace-784512',
+  payload: {
+    passageiroId: 101,
+    rotaId: 4,
+    pontoId: 12,
+    metodo: 'reconhecimento_facial_embarcado',
+    confianca: 0.94
+  },
+  context: {
+    vehicleId: 7,
+    module: 'educacao'
+  }
+};
+
+/**
  * Reads and parses the JSON request body while preserving resilience for offline local calls.
  */
 async function readJsonBody(request) {
@@ -38,6 +62,33 @@ function sendJson(response, statusCode, payload) {
 }
 
 /**
+ * Validates the minimum sync envelope before the Edge queues any event for later delivery.
+ */
+function validateSyncEnvelope(payload) {
+  const requiredFields = ['eventId', 'event', 'edgeId', 'occurredAt', 'payload'];
+
+  for (const field of requiredFields) {
+    if (!(field in payload)) {
+      return `Campo obrigatorio ausente: ${field}.`;
+    }
+  }
+
+  if (
+    typeof payload.eventId !== 'string' ||
+    typeof payload.event !== 'string' ||
+    typeof payload.edgeId !== 'string' ||
+    typeof payload.occurredAt !== 'string' ||
+    typeof payload.payload !== 'object' ||
+    payload.payload === null ||
+    Array.isArray(payload.payload)
+  ) {
+    return 'Formato invalido para o envelope de sincronizacao.';
+  }
+
+  return null;
+}
+
+/**
  * Routes local API requests for health, context and sync queue intake.
  */
 async function handleRequest(request, response) {
@@ -66,18 +117,35 @@ async function handleRequest(request, response) {
         target: coreSyncUrl
       },
       capabilities: ['gps', 'telemetria', 'sensores', 'cameras', 'ia-embarcada'],
-      pwas: ['motorista', 'monitor', 'edge-admin']
+      pwas: ['motorista', 'monitor', 'edge-admin'],
+      syncContract: '/docs/sincronizacao/contracts/sync-event.schema.json'
     });
+    return;
+  }
+
+  if (request.method === 'GET' && url.pathname === '/api/v1/sync/template') {
+    sendJson(response, 200, syncTemplate);
     return;
   }
 
   if (request.method === 'POST' && url.pathname === '/api/v1/sync') {
     const body = await readJsonBody(request);
 
+    const validationError = validateSyncEnvelope(body);
+
+    if (validationError) {
+      sendJson(response, 422, {
+        error: 'validation_error',
+        message: validationError
+      });
+      return;
+    }
+
     sendJson(response, 202, {
       status: 'queued',
       acceptedAt: new Date().toISOString(),
       edgeId,
+      target: coreSyncUrl,
       received: body
     });
     return;
