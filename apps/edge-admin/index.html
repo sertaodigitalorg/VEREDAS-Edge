@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1d4ed8">
+    <link rel="manifest" href="manifest.webmanifest">
+    <title>VEREDAS Edge Admin</title>
+    <link rel="stylesheet" href="src/styles.css">
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <p class="eyebrow">Edge Admin</p>
+        <h1>Supervisao tecnica local</h1>
+        <p id="status-admin" class="status">Lendo estado do no...</p>
+      </header>
+
+      <section class="card" aria-labelledby="telemetria-no">
+        <h2 id="telemetria-no">Capacidades ativas</h2>
+        <div id="capabilities" class="grid"></div>
+      </section>
+    </main>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>

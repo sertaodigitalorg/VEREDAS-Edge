@@ -1,0 +1,44 @@
+services:
+  local-api:
+    build:
+      context: ./apps/local-api
+    ports:
+      - "${LOCAL_API_PORT:-9080}:9080"
+    environment:
+      PORT: 9080
+      EDGE_ID: veiculo-demo-01
+      CORE_SYNC_URL: http://core-api.local/api/v1/sync
+      MQTT_URL: mqtt://mqtt:1883
+    volumes:
+      - ./apps/local-api:/app
+    depends_on:
+      - mqtt
+
+  pwa-motorista:
+    build:
+      context: ./apps/pwa-motorista
+    ports:
+      - "${PWA_MOTORISTA_PORT:-4300}:80"
+    depends_on:
+      - local-api
+
+  pwa-monitor:
+    build:
+      context: ./apps/pwa-monitor
+    ports:
+      - "${PWA_MONITOR_PORT:-4301}:80"
+    depends_on:
+      - local-api
+
+  edge-admin:
+    build:
+      context: ./apps/edge-admin
+    ports:
+      - "${EDGE_ADMIN_PORT:-4302}:80"
+    depends_on:
+      - local-api
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    ports:
+      - "${MQTT_PORT:-1884}:1883"

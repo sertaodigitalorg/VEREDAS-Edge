@@ -1,3 +1,13 @@
 # Local API
 
 Servico local do Edge para operacao embarcada, acesso offline e sincronizacao com o Core.
+
+## Endpoints iniciais
+
+- `GET /health`
+- `GET /api/v1/context`
+- `POST /api/v1/sync`
+
+## Objetivo inicial
+
+Fornecer uma camada local simples para os PWAs consumirem estado, contexto do veiculo e fila de sincronizacao.

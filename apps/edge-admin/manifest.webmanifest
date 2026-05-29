@@ -1,0 +1,9 @@
+{
+  "name": "VEREDAS Edge Admin",
+  "short_name": "Edge Admin",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#eff6ff",
+  "theme_color": "#1d4ed8",
+  "lang": "pt-BR"
+}
