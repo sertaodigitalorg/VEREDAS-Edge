@@ -25,6 +25,12 @@ Fornecer uma camada local simples para os PWAs consumirem estado, contexto do ve
 - tabelas iniciais: `sync_outbox` e `edge_telemetry`;
 - objetivo: manter fila offline-first, auditoria local e leitura rapida pelos PWAs.
 
+## Sincronizacao automatica
+
+- o `local-api` possui worker interno de flush da `sync_outbox` para o Core;
+- o endpoint manual de flush e `POST /api/v1/sync/flush`;
+- os estados locais passam por `queued`, `syncing`, `failed` e `synced`.
+
 ## Contrato de sincronizacao
 
 Envelope minimo aceito nesta iteracao:

@@ -25,6 +25,7 @@ Estrutura inicial do ambiente embarcado do Core de Mobilidade Publica Inteligent
 - as duas stacks sao independentes, cada uma com seu proprio `docker compose`;
 - o Edge fala com o Core pela porta publicada do host, usando `http://host.docker.internal:8000/api/v1/sync` como default dentro do container.
 - o script unificado `c:/VEREDAS/scripts/wsl-stacks.ps1` ou `bash /mnt/c/VEREDAS/scripts/wsl-stacks.sh` sobe e inspeciona as duas stacks.
+- o `Makefile` da stack Edge padroniza subida e parada individual de cada servico.
 
 ## Subida local
 
@@ -32,6 +33,20 @@ Estrutura inicial do ambiente embarcado do Core de Mobilidade Publica Inteligent
 2. Subir os servicos do Edge com `docker compose up --build`.
 3. Acessar a API local em `http://localhost:9080/health`.
 4. Acessar os PWAs em `http://localhost:4300`, `http://localhost:4301` e `http://localhost:4302`.
+
+## Makefile da stack Edge
+
+Use dentro do WSL em `c:/VEREDAS/VEREDAS-Edge`:
+
+- `make up-all`
+- `make down-all`
+- `make status`
+- `make logs`
+- `make up-local-api`, `make down-local-api`
+- `make up-pwa-motorista`, `make down-pwa-motorista`
+- `make up-pwa-monitor`, `make down-pwa-monitor`
+- `make up-edge-admin`, `make down-edge-admin`
+- `make up-mqtt`, `make down-mqtt`
 
 ## Script unificado no WSL
 
