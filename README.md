@@ -56,7 +56,7 @@ Use dentro do WSL em `c:/VEREDAS/VEREDAS-Edge`:
 
 ## Documentacao
 
-- documentacao geral do workspace: [VEREDAS principal](https://github.com/sertaodigitalorg/VEREDAS/blob/main/docs/README.md)
+- documentacao geral do workspace: [VEREDAS principal](https://github.com/sertaodigitalorg/VEREDAS/blob/main/README.md)
 - indice geral: [docs/README.md](docs/README.md)
 - arquitetura embarcada: [docs/arquitetura/edge-embarcado.md](docs/arquitetura/edge-embarcado.md)
 - operacao offline: [docs/operacao/offline-first.md](docs/operacao/offline-first.md)
