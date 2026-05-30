@@ -56,7 +56,9 @@ Use dentro do WSL em `c:/VEREDAS/VEREDAS-Edge`:
 
 ## Documentacao
 
-- arquitetura em `docs/arquitetura`;
-- operacao offline em `docs/operacao`;
-- sincronizacao com Core em `docs/sincronizacao`;
-- interfaces em `docs/interfaces`.
+- indice geral: [docs/README.md](docs/README.md)
+- arquitetura embarcada: [docs/arquitetura/edge-embarcado.md](docs/arquitetura/edge-embarcado.md)
+- operacao offline: [docs/operacao/offline-first.md](docs/operacao/offline-first.md)
+- cenarios reais de teste: [docs/operacao/cenarios-reais-teste.md](docs/operacao/cenarios-reais-teste.md)
+- sincronizacao com Core: [docs/sincronizacao/edge-core.md](docs/sincronizacao/edge-core.md)
+- interfaces operacionais: [docs/interfaces/edge-admin.md](docs/interfaces/edge-admin.md), [docs/interfaces/motorista.md](docs/interfaces/motorista.md), [docs/interfaces/monitor.md](docs/interfaces/monitor.md)
