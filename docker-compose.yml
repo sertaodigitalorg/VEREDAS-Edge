@@ -27,38 +27,6 @@ services:
       retries: 10
       start_period: 20s
 
-  pwa-motorista:
-    build:
-      context: ./apps/pwa-motorista
-    restart: unless-stopped
-    ports:
-      - "${PWA_MOTORISTA_PORT:-4300}:80"
-    depends_on:
-      local-api:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1 || exit 1"]
-      interval: 20s
-      timeout: 10s
-      retries: 10
-      start_period: 15s
-
-  pwa-monitor:
-    build:
-      context: ./apps/pwa-monitor
-    restart: unless-stopped
-    ports:
-      - "${PWA_MONITOR_PORT:-4301}:80"
-    depends_on:
-      local-api:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1 || exit 1"]
-      interval: 20s
-      timeout: 10s
-      retries: 10
-      start_period: 15s
-
   edge-admin:
     build:
       context: ./apps/edge-admin
