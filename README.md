@@ -14,7 +14,7 @@ Estrutura inicial do ambiente embarcado do Core de Mobilidade Publica Inteligent
 
 - API local em Node.js puro para operacao offline inicial.
 - `edge-admin` local para suporte e diagnostico embarcado.
-- PWAs de motorista, monitor, aluno e paciente no repositorio dedicado `VEREDAS-PWA`.
+- PWAs de motorista, monitor, aluno e paciente no repositorio dedicado `VEREDAS-PWA`, sem copia local dentro deste repositorio.
 - MQTT local via `docker-compose.yml`.
 
 ## Execucao em duas stacks Docker no WSL

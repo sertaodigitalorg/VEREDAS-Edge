@@ -10,4 +10,4 @@ Para documentacao geral do workspace, manual do usuario e cenarios integrados en
 - `operacao`: comportamento offline-first e fluxos locais;
 - `operacao/cenarios-reais-teste.md`: cenarios especificos do Edge por modulo, persona e execucao offline;
 - `sincronizacao`: reconciliacao posterior com o Core;
-- `interfaces`: responsabilidades das PWAs e do Edge Admin.
+- `interfaces`: responsabilidades das PWAs oficiais publicadas em VEREDAS-PWA e do Edge Admin.

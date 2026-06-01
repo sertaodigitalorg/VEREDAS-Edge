@@ -24,6 +24,8 @@ O Edge materializa a camada embarcada da plataforma e e responsavel por:
 - PWAs oficiais no repositorio `https://github.com/sertaodigitalorg/VEREDAS-PWA.git`;
 - Edge Admin em `apps/edge-admin`.
 
+Os apps `pwa-motorista` e `pwa-monitor` nao possuem mais diretorios locais neste repositorio. O Edge publica contexto, sincronizacao e operacao offline para os PWAs mantidos em `VEREDAS-PWA`.
+
 ### Capacidades embarcadas
 
 - GPS;
@@ -65,6 +67,8 @@ O Edge e a base para o reconhecimento ambiental continuo dentro do veiculo. Entr
 
 ## PWAs operacionais
 
+Os frontends oficiais pertencem ao repositorio `VEREDAS-PWA`. Neste repositorio ficam somente as capacidades locais que eles consomem.
+
 ### Motorista
 
 - iniciar viagem;
@@ -78,6 +82,11 @@ O Edge e a base para o reconhecimento ambiental continuo dentro do veiculo. Entr
 - validar presencas;
 - tratar ocorrencias;
 - responder a alertas de seguranca.
+
+## Fronteira de repositorios
+
+- `VEREDAS-PWA`: experiencia visual, assets, navegacao e empacotamento PWA;
+- `VEREDAS-Edge`: contexto local, sincronizacao offline, telemetria e suporte operacional embarcado.
 
 ## Responsabilidades de sincronizacao
 
