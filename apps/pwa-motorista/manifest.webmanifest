@@ -1,9 +1,0 @@
-{
-  "name": "VEREDAS Motorista",
-  "short_name": "Motorista",
-  "start_url": ".",
-  "display": "standalone",
-  "background_color": "#f0fdfa",
-  "theme_color": "#0f766e",
-  "lang": "pt-BR"
-}

@@ -1,9 +1,0 @@
-{
-  "name": "VEREDAS Monitor",
-  "short_name": "Monitor",
-  "start_url": ".",
-  "display": "standalone",
-  "background_color": "#fffbeb",
-  "theme_color": "#b45309",
-  "lang": "pt-BR"
-}
