@@ -11,7 +11,7 @@ O Edge materializa a camada embarcada da plataforma e e responsavel por:
 - operacao offline-first dentro do veiculo;
 - exposicao de rede Wi-Fi local;
 - processamento local de sensores e cameras;
-- execucao dos PWAs operacionais;
+- exposicao de contexto local para os PWAs operacionais hospedados em `VEREDAS-PWA`;
 - armazenamento temporario local;
 - sincronizacao posterior com o Core;
 - preparacao para IA embarcada.
@@ -21,8 +21,7 @@ O Edge materializa a camada embarcada da plataforma e e responsavel por:
 ### Aplicacoes
 
 - API Local em `apps/local-api`;
-- PWA Motorista em `apps/pwa-motorista`;
-- PWA Monitor em `apps/pwa-monitor`;
+- PWAs oficiais no repositorio `https://github.com/sertaodigitalorg/VEREDAS-PWA.git`;
 - Edge Admin em `apps/edge-admin`.
 
 ### Capacidades embarcadas
@@ -110,7 +109,7 @@ Diretrizes iniciais para o Edge:
 - Wi-Fi local;
 - sincronizacao basica;
 - GPS;
-- PWAs operacionais.
+- integracao com PWAs operacionais do repositorio `VEREDAS-PWA`.
 
 ### Fase 2
 
