@@ -29,7 +29,7 @@ Estrutura inicial do ambiente embarcado do Core de Mobilidade Publica Inteligent
 
 ## Subida local
 
-1. Copiar `.env.example` para `.env` se quiser customizar portas.
+1. Copiar `.env.example` para `.env` e ajustar portas e a URL do Core para o ambiente local. Se ja existir um `.env`, preserve os valores atuais. O Compose le esse arquivo automaticamente e o Git o ignora.
 2. Subir os servicos do Edge com `docker compose up --build`.
 3. Acessar a API local em `http://localhost:9080/health`.
 4. Acessar o edge-admin em `http://localhost:4302`.
