@@ -31,6 +31,20 @@ def change(name, **document):
 
 CONTRIBUTION = change("tdg02", version=1, kind="contribution", issues=[45])
 PUBLICATION = change("publication-80", version=1, kind="publication", publication=80)
+TREE = "d" * 40
+
+
+def approved(target, publication=PUBLICATION):
+    return governance.ApprovedBatch(
+        target, TREE, publication.path, hashlib.sha256(publication.contents).hexdigest(),
+    )
+
+
+def evaluate_promotion(destination, changes, previous=None, publication=PUBLICATION):
+    return governance.evaluate_manifest(
+        destination, changes, issue, True, previous,
+        merge_tree_sha=TREE, approved_batch=approved(destination, publication),
+    )
 
 
 def issue(number):
@@ -54,10 +68,34 @@ class ManifestTests(unittest.TestCase):
     def test_contributions_can_accumulate_in_the_promotion(self):
         other = change("outra-mudanca", version=1, kind="contribution", issues=[45])
         diff = (CONTRIBUTION, other, PUBLICATION)
-        digest = governance.evaluate_manifest(target("integration"), diff, issue, True)
+        digest = evaluate_promotion(target("integration"), diff)
         self.assertEqual(
-            governance.evaluate_manifest(target("integration"), diff[::-1], issue, True), digest
+            evaluate_promotion(target("integration"), diff[::-1]), digest
         )
+
+    def test_requires_independent_acceptance_of_the_actual_cumulative_tree(self):
+        destination = target("integration")
+        for batch in (None, replace(approved(destination), merge_tree_sha="a" * 40)):
+            with self.subTest(batch=batch), self.assertRaisesRegex(governance.GovernanceError, "sem aceite"):
+                governance.evaluate_manifest(
+                    destination, (PUBLICATION,), issue, True, merge_tree_sha=TREE, approved_batch=batch,
+                )
+
+    def test_cancellation_keeps_history_and_allows_one_replacement(self):
+        old = change("old", version=1, kind="publication", publication=999)
+        cancel = change("cancel-old", version=1, kind="publication-cancellation", cancels="old.json")
+        for active, pending in ((False, {old.path}), (True, set())):
+            with self.subTest(active=active, pending=pending), self.assertRaises(governance.GovernanceError):
+                governance.evaluate_manifest(
+                    target(), (CONTRIBUTION, cancel), issue, active, pending_publications=frozenset(pending),
+                )
+        governance.evaluate_manifest(
+            target(), (CONTRIBUTION, cancel, PUBLICATION), issue, True,
+            pending_publications=frozenset({old.path}),
+        )
+        evaluate_promotion(target("integration"), (old, cancel, PUBLICATION))
+        with self.assertRaises(governance.GovernanceError):
+            evaluate_promotion(target("integration"), (cancel, PUBLICATION))
 
     def test_publication_is_prepared_through_a_community_contribution(self):
         governance.evaluate_manifest(target(), (CONTRIBUTION, PUBLICATION), issue)
@@ -77,15 +115,17 @@ class ManifestTests(unittest.TestCase):
                 governance.read_record(item)
 
     def test_rejects_noncanonical_values(self):
-        for numbers in ([True], [0], [45, 45], ["45"], [1 << 31]):
+        for numbers in ([True], [0], [45, 45.0], ["45"], [1 << 31], [45.1]):
             with self.subTest(numbers=numbers), self.assertRaises(governance.GovernanceError):
                 governance.read_record(change("bad", version=1, kind="contribution", issues=numbers))
+        item = change("integral", version=1.0, kind="contribution", issues=[45.0])
+        self.assertEqual(governance.read_record(item).numbers, (45,))
 
     def test_rejects_pr_as_issue_missing_issue_and_wrong_title(self):
         for number in (95, 999, 45):
             with self.subTest(number=number), self.assertRaises(governance.GovernanceError):
                 item = change("pub", version=1, kind="publication", publication=number)
-                governance.evaluate_manifest(target("integration"), (item,), issue, True)
+                evaluate_promotion(target("integration"), (item,), publication=item)
 
     def test_requires_correct_origin_and_active_guardian(self):
         destination = target("integration")
@@ -99,10 +139,10 @@ class ManifestTests(unittest.TestCase):
             governance.REPOSITORY, "community", "integration", destination.head_sha,
             PUBLICATION.path, hashlib.sha256(PUBLICATION.contents).hexdigest(),
         )
-        governance.evaluate_manifest(destination, (PUBLICATION,), issue, True, previous)
+        evaluate_promotion(destination, (PUBLICATION,), previous)
         for bad in (None, replace(previous, merge_sha="d" * 40), replace(previous, publication_digest="e" * 64)):
             with self.subTest(previous=bad), self.assertRaises(governance.GovernanceError):
-                governance.evaluate_manifest(destination, (PUBLICATION,), issue, True, bad)
+                evaluate_promotion(destination, (PUBLICATION,), bad)
 
 
 OPENSSL = os.environ.get("VEREDAS_TEST_OPENSSL") or shutil.which("openssl")
@@ -118,7 +158,7 @@ class SignatureIntegrationTests(unittest.TestCase):
         self.command("pkey", "-in", "ephemeral.pem", "-pubout", "-out", "public.pem")
         self.now = datetime(2026, 12, 13, tzinfo=timezone.utc)
         self.target = target("integration")
-        self.digest = governance.evaluate_manifest(self.target, (PUBLICATION,), issue, True)
+        self.digest = evaluate_promotion(self.target, (PUBLICATION,))
         self.evidence = governance.Evidence(self.target, self.digest, "v1", "fixture", self.now, "success")
 
     def command(self, *args, check=True):

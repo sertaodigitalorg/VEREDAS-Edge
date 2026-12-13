@@ -29,9 +29,13 @@ são lidos como dados, por identidade do repositório, árvore e blob.
    trabalho. Registrar na issue de publicação a ponta aprovada e o inventário
    cumulativo. O manifesto não contém o SHA do próprio commit.
 2. Promover `community -> integration` pelo fluxo existente. O diff fixado pode
-   trazer vários registros de contribuição e deve trazer exatamente um registro
-   de publicação novo em relação ao destino. A aprovação dos Guardiões cobre
-   toda a candidata, inclusive alterações antigas que vierem no intervalo.
+   trazer vários registros de contribuição e deve trazer exatamente uma
+   publicação nova ativa em relação ao destino. O gate recebe, de fonte
+   autenticada independente do PR, o aceite do lote contendo PR, base, head,
+   revisão verificada, árvore de merge proposta e caminho e digest do registro
+   de publicação. Sem coincidência integral, o lote fica bloqueado. A
+   aprovação dos Guardiões cobre toda a candidata, inclusive alterações
+   antigas que vierem no intervalo.
 3. Promover `integration -> main` com o mesmo registro e a mesma issue.
    Resolver por API a promoção única de `community -> integration` cujo merge
    commit é o head da promoção atual. Conferir caminho e hash dos bytes do
@@ -41,13 +45,28 @@ são lidos como dados, por identidade do repositório, árvore e blob.
 O adaptador compara ancestrais, mudanças cumulativas e a árvore de merge
 candidata nos SHAs fixados. A seleção de registros segue o delta resultante
 contra a árvore do destino, incluindo exclusões. Conflito, mais de uma
-publicação nova, mudanças fora do escopo aceito ou divergência entre árvores
+publicação nova ativa, mudanças fora do escopo aceito ou divergência entre árvores
 exigem pausa e revisão. O piloto processa um lote de publicação por vez até
 `main`. Se outra publicação já avançou para `integration`, o modelo bloqueia
 a promoção conjunta para revisão do contrato, mantendo as branches protegidas.
 Mudanças de ponta exigem recomposição, nova evidência e nova revisão conforme
 as regras vigentes. Adicionar um registro de publicação não seleciona um
 subconjunto arbitrário dos commits das branches.
+
+Uma publicação abandonada antes de chegar a `integration` pode ser cancelada
+por registro aditivo `publication-cancellation` em outro PR para `community`.
+O campo `cancels` identifica o nome do arquivo da publicação original. O
+adaptador verifica na origem protegida que o registro original existe, ainda
+está pendente e não tem cancelamento anterior. O autor do cancelamento deve
+ser Guardião ativo e o PR deve incluir seu registro de contribuição. O lote
+cumulativo leva o registro original e seu cancelamento como histórico e
+seleciona somente a publicação ativa. O cancelamento não altera os arquivos
+funcionais do lote. Um incidente após a entrada em `integration` exige a
+recuperação revisada da candidata e uma nova decisão de publicação.
+
+O parser adota semântica de inteiro do JSON Schema: números integrais como
+`45.0` são normalizados sem arredondamento. Também rejeita chaves repetidas e
+aplica limites de tamanho antes da validação estrutural.
 
 ## Evidência e chaves
 
@@ -59,7 +78,9 @@ do GitHub e representa no mínimo a árvore de merge, a identidade do PR e
 o estado dos dados externos usados na decisão, inclusive associação ao time
 e identidade e tipo das issues. Título e corpo do PR ficam fora da decisão.
 O consumidor obtém a revisão corrente por fonte independente da evidência.
-Uma avaliação com outra revisão, SHA, PR ou destino é recusada mesmo se a
+O aceite autenticado do lote é uma entrada independente da evidência de
+execução. O contrato de sua autoria, armazenamento e revogação faz parte do
+adaptador a homologar. Uma avaliação com outra revisão, SHA, PR ou destino é recusada mesmo se a
 assinatura for válida.
 
 Produção futura: assinatura assimétrica em serviço gerenciado com chave
