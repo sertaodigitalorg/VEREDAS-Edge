@@ -66,6 +66,11 @@ O workflow usa `pull_request_target`, mas nunca executa código da contribuiçã
 O checkout é fixado no `base.sha` da branch protegida e não persiste credenciais.
 As execuções são serializadas por repositório e SHA.
 
+Como o repositório é público, uma política de execução do GitHub Actions deve
+autorizar `pull_request_target` exclusivamente para
+`.github/workflows/governanca-promocoes.yml`. Não amplie a autorização para
+outros workflows nem permita checkout ou execução do head do PR.
+
 ## Impacto nos demais repositórios
 
 Mudanças no Edge entram no workspace principal somente por atualização revisada
