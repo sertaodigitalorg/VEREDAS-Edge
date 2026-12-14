@@ -23,3 +23,7 @@ conforme a governança do workspace.
 - Registre na descrição os testes realmente executados e as limitações conhecidas.
 
 Consulte [Governança de contribuições](../docs/governanca-contribuicoes.md).
+
+## DoD e gate local (#83)
+
+Política institucional: https://github.com/sertaodigitalorg/VEREDAS/blob/chore/issue-83-governanca-dod-gate-local/docs/definition-of-done-gate-local.md. Toda issue nova/em desenvolvimento propõe branch `<tipo>/issue-<numero>-<descricao>`; PR de trabalho para community identifica número e título da issue no título e `Issues: sertaodigitalorg/VEREDAS#<numero>` e `Refs sertaodigitalorg/VEREDAS#<numero>` no corpo. Testes unitários e funcionais locais para software, cenários positivos/negativos e verificações por impacto; registrar SHA, comandos, ambiente, resultados e evidências sanitizadas. Falha/skip/não executado não é aprovação. Em documentação pura, justificar N/A e validar links e exemplos. Sincronizar documentação e fontes oficiais conforme acesso; registrar PENDING_SYNC quando não verificado. Respeitar #45, revisões e CI; não exigir smoke HTTPS antes da publicação autorizada.
