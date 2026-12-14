@@ -23,3 +23,12 @@ conforme a governança do workspace.
 - Registre na descrição os testes realmente executados e as limitações conhecidas.
 
 Consulte [Governança de contribuições](../docs/governanca-contribuicoes.md).
+
+## DoD e gate local (#83)
+
+Política de origem: [sertaodigitalorg/VEREDAS#83](https://github.com/sertaodigitalorg/VEREDAS/issues/83).
+Documento canônico: `sertaodigitalorg/VEREDAS:docs/definition-of-done-gate-local.md`.
+
+Para issues novas ou em desenvolvimento, proponha branch `<tipo>/issue-<numero>-<descricao>` baseada em `community`. O PR para `community` identifica o número e o título real da issue e traz `Issues: sertaodigitalorg/VEREDAS#<numero>` e `Refs sertaodigitalorg/VEREDAS#<numero>`. Para software, execute testes unitários e funcionais locais e as verificações complementares por impacto, incluindo cenários positivos e negativos. Registre SHA exato, ambiente, comandos, resultados e evidências sanitizadas; falha, skip ou não execução não é aprovação.
+
+Em mudança exclusivamente documental, justifique o N/A dos testes de software e valide links e exemplos. Atualize documentação técnica e funcional, manuais, ADRs, notas de versão e conhecimento, com links, versões ou N/A por classe. Registre `PENDING_SYNC` enquanto as fontes oficiais não forem confirmadas. Preserve #45, revisões e CI; o gate local não autoriza merge ou deploy, e smoke HTTPS é pós-publicação.
