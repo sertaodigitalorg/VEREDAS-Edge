@@ -17,3 +17,7 @@ Edge: Node.js, SQLite WAL, outbox e MQTT conforme código. Preserve contratos Co
 - Inspecione código e testes atuais; trabalhe em branch e abra PR. Não faça merge, deploy ou migração destrutiva sem autorização. Use Makefile e comandos documentados; relate testes realmente executados e lacunas.
 - Não exponha credenciais, fotos, GPS ou dados pessoais reais; use fixtures sintéticas. Identificadores físicos não são autenticação.
 - Execute Cross-Layer Impact Check; sincronize fontes autorizadas ou registre Prompt Handoff/PENDING_SYNC. Preserve contratos e documente mudanças.
+
+## DoD e gate local — VEREDAS#83
+
+Aplicar a [política institucional](https://github.com/sertaodigitalorg/VEREDAS/blob/chore/issue-83-governanca-dod-gate-local/docs/definition-of-done-gate-local.md) às entregas em desenvolvimento: branch de trabalho baseada em community, PR rastreando issue central, testes unitários e funcionais locais de software, complementares por impacto, SHA/ambiente/comandos/resultados e evidências sanitizadas. Falha, skip ou teste não executado não é PASS. Para documentação pura, justificar N/A e verificar links/exemplos. Registrar documentação técnica/funcional, manuais, ADRs, release notes e fontes de conhecimento com links/versões e PENDING_SYNC quando a sincronização não for confirmada. Nenhum merge, deploy ou alteração de SDKA automática; preservar #45, checks e revisões.
