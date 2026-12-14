@@ -78,3 +78,7 @@ do ponteiro do submódulo. Um PR do Edge não altera automaticamente o VEREDAS,
 VEREDAS-Core ou VEREDAS-PWA. Se houver impacto em contratos de sincronização,
 interfaces ou comportamento funcional, execute o Cross-Layer Impact Check e
 sincronize os repositórios e fontes autorizadas aplicáveis.
+
+## Definition of Done e gate local (#83)
+
+Aplicar a [política do Workspace](https://github.com/sertaodigitalorg/VEREDAS/blob/chore/issue-83-governanca-dod-gate-local/docs/definition-of-done-gate-local.md) às novas issues e entregas ainda em desenvolvimento, sem reabrir automaticamente trabalho concluído. PR de trabalho sai de branch `<tipo>/issue-<numero>-<descricao>` baseada em community, identifica número e título real da issue central no título e inclui `Issues: sertaodigitalorg/VEREDAS#<numero>` e `Refs sertaodigitalorg/VEREDAS#<numero>`. O gate pré-publicação exige testes unitários e funcionais locais para software, validações complementares por impacto, cenários positivos e negativos e evidências do SHA exato. Falhas, skip e não execução não aprovam. Mudança só documental justifica N/A e verifica documentação. Documentação/manuais/ADRs/notas/conhecimento devem conter links e versões ou N/A por classe, com PENDING_SYNC se a fonte não puder ser confirmada. CI e revisão não são substituídos; HTTPS posterior não é pré-requisito de um deploy ainda não autorizado. Reutilizar issue de publicação conforme #45.
