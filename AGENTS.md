@@ -20,4 +20,9 @@ Edge: Node.js, SQLite WAL, outbox e MQTT conforme código. Preserve contratos Co
 
 ## DoD e gate local — VEREDAS#83
 
-Aplicar a [política institucional](https://github.com/sertaodigitalorg/VEREDAS/blob/chore/issue-83-governanca-dod-gate-local/docs/definition-of-done-gate-local.md) às entregas em desenvolvimento: branch de trabalho baseada em community, PR rastreando issue central, testes unitários e funcionais locais de software, complementares por impacto, SHA/ambiente/comandos/resultados e evidências sanitizadas. Falha, skip ou teste não executado não é PASS. Para documentação pura, justificar N/A e verificar links/exemplos. Registrar documentação técnica/funcional, manuais, ADRs, release notes e fontes de conhecimento com links/versões e PENDING_SYNC quando a sincronização não for confirmada. Nenhum merge, deploy ou alteração de SDKA automática; preservar #45, checks e revisões.
+Política de origem: [sertaodigitalorg/VEREDAS#83](https://github.com/sertaodigitalorg/VEREDAS/issues/83).
+Documento canônico: `sertaodigitalorg/VEREDAS:docs/definition-of-done-gate-local.md`.
+
+Aplique-a a issues novas e entregas ainda em desenvolvimento, sem reabrir trabalho concluído. Trabalhe em branch baseada em `community` e encaminhe PR rastreável. Para software, testes unitários e funcionais locais são obrigatórios; regressão, integração, segurança, migração, build, offline e hardware são avaliados conforme impacto, com cenários positivos e negativos. Registre SHA exato, ambiente, comandos, resultados e evidências sanitizadas. Falha, skip ou não execução não é aprovação.
+
+Para entrega exclusivamente documental, documente o N/A dos testes de software e valide links e exemplos. Atualize documentação técnica e funcional, manuais, ADRs, notas de versão e conhecimento conforme impacto, com links, versões ou N/A por classe; use `PENDING_SYNC` enquanto Acervo Institucional, GPT_SOURCE ou Source Pack não estiver confirmado. Preserve #45, checks, revisões e autorização explícita: gate local não autoriza merge nem deploy, e smoke HTTPS pertence à validação pós-publicação.
