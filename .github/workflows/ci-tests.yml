@@ -1,0 +1,69 @@
+name: CI — Validação e Testes do Edge
+
+on:
+  pull_request:
+    branches:
+      - community
+      - integration
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-edge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    name: Sintaxe JS, Contrato JSON e Testes da local-api
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Validar sintaxe JavaScript
+        run: |
+          node --check apps/local-api/src/server.js
+          node --check apps/local-api/src/local-store.js
+          node --check apps/edge-admin/src/app.js
+          node --check apps/edge-admin/service-worker.js
+
+      - name: Validar contrato JSON e manifesto Edge
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            for (const f of [
+              "docs/sincronizacao/contracts/sync-event.schema.json",
+              "docs/sincronizacao/examples/passageiro-confirmado.json",
+              "apps/edge-admin/manifest.webmanifest"
+            ]) {
+              JSON.parse(fs.readFileSync(f, "utf8"));
+            }
+            console.log("Arquivos JSON do Edge validados.");
+          '
+
+      - name: Executar testes automatizados da local-api (quando presentes)
+        run: |
+          shopt -s nullglob
+          tests=(apps/local-api/tests/*.test.mjs)
+          if [ ${#tests[@]} -eq 0 ]; then
+            echo "Nenhum arquivo *.test.mjs presente ainda em apps/local-api/tests; validando inicializacao da local-api."
+            EDGE_DB_PATH=/tmp/edge-ci-smoke.sqlite PORT=19089 SYNC_FLUSH_INTERVAL_MS=600000 node apps/local-api/src/server.js &
+            PID=$!
+            sleep 1
+            curl -fsS http://127.0.0.1:19089/health >/dev/null
+            kill $PID
+          else
+            for t in "${tests[@]}"; do
+              echo "Executando $t"
+              node "$t"
+            done
+          fi
