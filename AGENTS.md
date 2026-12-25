@@ -17,3 +17,12 @@ Edge: Node.js, SQLite WAL, outbox e MQTT conforme código. Preserve contratos Co
 - Inspecione código e testes atuais; trabalhe em branch e abra PR. Não faça merge, deploy ou migração destrutiva sem autorização. Use Makefile e comandos documentados; relate testes realmente executados e lacunas.
 - Não exponha credenciais, fotos, GPS ou dados pessoais reais; use fixtures sintéticas. Identificadores físicos não são autenticação.
 - Execute Cross-Layer Impact Check; sincronize fontes autorizadas ou registre Prompt Handoff/PENDING_SYNC. Preserve contratos e documente mudanças.
+
+## DoD e gate local — VEREDAS#83
+
+Política de origem: [sertaodigitalorg/VEREDAS#83](https://github.com/sertaodigitalorg/VEREDAS/issues/83).
+Documento canônico: `sertaodigitalorg/VEREDAS:docs/definition-of-done-gate-local.md`.
+
+Aplique-a a issues novas e entregas ainda em desenvolvimento, sem reabrir trabalho concluído. Trabalhe em branch baseada em `community` e encaminhe PR rastreável. Para software, testes unitários e funcionais locais são obrigatórios; regressão, integração, segurança, migração, build, offline e hardware são avaliados conforme impacto, com cenários positivos e negativos. Registre SHA exato, ambiente, comandos, resultados e evidências sanitizadas. Falha, skip ou não execução não é aprovação.
+
+Para entrega exclusivamente documental, documente o N/A dos testes de software e valide links e exemplos. Atualize documentação técnica e funcional, manuais, ADRs, notas de versão e conhecimento conforme impacto, com links, versões ou N/A por classe; use `PENDING_SYNC` enquanto Acervo Institucional, GPT_SOURCE ou Source Pack não estiver confirmado. Preserve #45, checks, revisões e autorização explícita: gate local não autoriza merge nem deploy, e smoke HTTPS pertence à validação pós-publicação.
