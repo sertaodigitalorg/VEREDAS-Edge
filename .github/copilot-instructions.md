@@ -22,6 +22,10 @@ conforme a governança do workspace.
   `Publicação:` e deve ser reutilizada nas duas promoções da candidata.
 - Registre na descrição os testes realmente executados e as limitações conhecidas.
 
+O contrato de manifesto em avaliação no TDG-02 está descrito no
+[ADR da candidata versionada](../docs/arquitetura/adr-governanca-candidata-versionada.md).
+Durante a avaliação, mantenha as referências legadas exigidas pelo check ativo.
+
 Consulte [Governança de contribuições](../docs/governanca-contribuicoes.md).
 
 ## DoD e gate local (#83)
