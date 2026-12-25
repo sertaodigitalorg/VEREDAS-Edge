@@ -1,41 +1,52 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://veredas.local/contracts/sync-event.schema.json",
-  "title": "VEREDAS Sync Event",
+  "title": "VEREDAS Sync Event v1.0",
   "type": "object",
   "additionalProperties": false,
   "required": ["eventId", "event", "edgeId", "occurredAt", "payload"],
   "properties": {
+    "contractVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
     "eventId": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "maxLength": 191
     },
     "event": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "maxLength": 120
     },
     "edgeId": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "maxLength": 120
     },
     "occurredAt": {
       "type": "string",
       "format": "date-time"
     },
     "aggregateType": {
-      "type": "string"
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 120
     },
     "aggregateId": {
-      "type": ["string", "integer"]
+      "type": ["string", "integer", "null"]
     },
     "traceId": {
-      "type": "string"
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 120
     },
     "payload": {
       "type": "object"
     },
     "context": {
-      "type": "object",
+      "type": ["object", "null"],
       "additionalProperties": true
     }
   }

@@ -78,3 +78,16 @@ do ponteiro do submódulo. Um PR do Edge não altera automaticamente o VEREDAS,
 VEREDAS-Core ou VEREDAS-PWA. Se houver impacto em contratos de sincronização,
 interfaces ou comportamento funcional, execute o Cross-Layer Impact Check e
 sincronize os repositórios e fontes autorizadas aplicáveis.
+
+## Definition of Done e gate local (#83)
+
+Política de origem: [sertaodigitalorg/VEREDAS#83](https://github.com/sertaodigitalorg/VEREDAS/issues/83).
+Documento canônico: `sertaodigitalorg/VEREDAS:docs/definition-of-done-gate-local.md`.
+
+Aplique a política a issues novas e entregas em desenvolvimento, sem reabrir trabalho concluído. O PR de trabalho parte de `<tipo>/issue-<numero>-<descricao>` baseada em `community`, identifica número e título real da issue e inclui `Issues: sertaodigitalorg/VEREDAS#<numero>` e `Refs sertaodigitalorg/VEREDAS#<numero>`.
+
+Para software, o gate exige testes unitários e funcionais locais, além de regressão, integração, segurança, migrações, build, offline e hardware conforme impacto. Execute cenários positivos e negativos e registre SHA exato, ambiente, comandos, resultados e evidências sanitizadas. Falha, skip ou não execução não é aprovação.
+
+Para mudança exclusivamente documental, justifique o N/A dos testes de software e valide links e exemplos. Atualize documentação técnica e funcional, manuais, ADRs, notas de versão e conhecimento, com links, versões ou N/A por classe; registre `PENDING_SYNC` enquanto Acervo Institucional, GPT_SOURCE ou Source Pack não estiver confirmado. Não trate CI e revisão como dispensadas. O gate local não autoriza merge ou deploy; reutilize a issue de publicação conforme #45, e mantenha smoke HTTPS na validação pós-publicação.
+
+Execute `make validate-docs` antes de encaminhar alterações de documentação. Esse validador local é complementar aos checks existentes e verifica a presença da política, referências estáveis e casos negativos básicos sem alterar workflows de produção.

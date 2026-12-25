@@ -1,7 +1,8 @@
 DC := docker compose
 
 .PHONY: up down up-all down-all restart-all status logs \
-	up-local-api down-local-api up-edge-admin down-edge-admin up-mqtt down-mqtt
+	up-local-api down-local-api up-edge-admin down-edge-admin up-mqtt down-mqtt \
+	validate-docs test-docs
 
 up: up-all
 
@@ -40,3 +41,9 @@ up-mqtt:
 
 down-mqtt:
 	$(DC) stop mqtt
+
+validate-docs:
+	python3 .github/scripts/validar_documentacao.py
+
+test-docs:
+	python3 -m unittest discover -s .github/tests -p 'test_validar_documentacao.py' -v
