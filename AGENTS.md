@@ -9,6 +9,8 @@
 
 ## Escopo local
 
+Antes de consultar ou atualizar a memória de desenvolvimento, leia [MEMORY.md](MEMORY.md). Mantenha o conteúdo de `.memory/` exclusivamente local.
+
 Edge: Node.js, SQLite WAL, outbox e MQTT conforme código. Preserve contratos Core, idempotência, retries e tratamento de conflitos; não presuma autorização offline. Leia README e Makefile; teste sincronização em ambiente controlado.
 
 ## Fluxo de trabalho
