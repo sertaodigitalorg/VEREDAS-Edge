@@ -6,3 +6,6 @@
 .env.*.local
 .env.local.php
 /apps/local-api/data/
+
+# Notas locais de desenvolvimento (ver MEMORY.md)
+/.memory/
